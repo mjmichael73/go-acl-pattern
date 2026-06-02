@@ -1,0 +1,13 @@
+server:
+  port: 8080
+  read_timeout: 30s
+  write_timeout: 30s
+
+legacy_erp:
+  base_url: "http://legacy-erp-service:9090"
+  timeout: 10s
+  api_key: "legacy-secret-key"
+
+logging:
+  level: "info"
+  format: "json"
