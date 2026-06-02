@@ -47,6 +47,6 @@ EXPOSE 8080 9090
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD ["/server", "--health-check"] || exit 1
+    CMD ["/server", "--health-check"]
 
 ENTRYPOINT ["/server"]

@@ -22,6 +22,11 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--health-check" {
+		runHealthCheck()
+		return
+	}
+
 	// Initialize logger
 	if err := logger.Initialize("info"); err != nil {
 		panic(fmt.Sprintf("failed to initialize logger: %v", err))
@@ -134,6 +139,21 @@ func main() {
 	}
 
 	logger.Info("Server shutdown complete")
+}
+
+// runHealthCheck probes the running server's /health endpoint (used by Docker).
+func runHealthCheck() {
+	port := getEnv("SERVER_PORT", "8080")
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Get(fmt.Sprintf("http://127.0.0.1:%s/health", port))
+	if err != nil {
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		os.Exit(1)
+	}
+	os.Exit(0)
 }
 
 // getEnv retrieves an environment variable or returns a default value
