@@ -1,0 +1,52 @@
+services:
+  # ─── Order Management Service (includes legacy ERP simulator) ─────────────
+  order-service:
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile
+    container_name: order-management-service
+    ports:
+      - "8080:8080"    # Main API
+      - "9090:9090"    # Legacy ERP Simulator
+    environment:
+      - SERVER_PORT=8080
+      - LEGACY_ERP_URL=http://localhost:9090
+      - LEGACY_ERP_API_KEY=legacy-secret-key
+      - GIN_MODE=release
+      - LOG_LEVEL=info
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - acl-network
+
+  # ─── Optional: A simple curl-based test runner ────────────────────────────
+  api-tester:
+    image: curlimages/curl:latest
+    container_name: api-tester
+    depends_on:
+      order-service:
+        condition: service_healthy
+    networks:
+      - acl-network
+    entrypoint: ["sh", "-c", "
+      echo '=== Testing Order Management Service ===';
+      echo '--- Health Check ---';
+      curl -s http://order-service:8080/health | head -c 200;
+      echo '';
+      echo '--- Get Order ORD-00001 ---';
+      curl -s http://order-service:8080/api/v1/orders/ORD-00001 | head -c 500;
+      echo '';
+      echo '--- Get Customer Orders ---';
+      curl -s http://order-service:8080/api/v1/customers/CUST-001/orders | head -c 500;
+      echo '';
+      echo '=== Tests Complete ===';
+    "]
+
+networks:
+  acl-network:
+    driver: bridge
