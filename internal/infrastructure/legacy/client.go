@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	pkgerrors "github.com/yourusername/acl-pattern-demo/pkg/errors"
-	"github.com/yourusername/acl-pattern-demo/pkg/logger"
+	pkgerrors "github.com/mjmichael73/go-acl-pattern/pkg/errors"
+	"github.com/mjmichael73/go-acl-pattern/pkg/logger"
 	"go.uber.org/zap"
 )
 
